@@ -15,13 +15,16 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.material3.Icon
@@ -161,7 +164,13 @@ internal fun MainScaffold(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.enterFromSideOnly()
             ) {
-                TopLevelDestination.entries.forEach { destination ->
+                val primaryDestinations = TopLevelDestination.entries.filter {
+                    it != TopLevelDestination.SETTINGS
+                }
+                val settingsDestination = TopLevelDestination.SETTINGS
+
+                Spacer(Modifier.height(12.dp))
+                primaryDestinations.forEach { destination ->
                     val selected =
                         currentDestination.belongsTo(destination, useRail)
                     NavigationRailItem(
@@ -183,6 +192,30 @@ internal fun MainScaffold(
                         label = { Text(stringResource(destination.labelRes)) }
                     )
                 }
+
+                Spacer(Modifier.weight(1f))
+
+                val settingsSelected =
+                    currentDestination.belongsTo(settingsDestination, useRail)
+                NavigationRailItem(
+                    selected = settingsSelected,
+                    onClick = {
+                        if (currentDestination?.hasRoute(settingsDestination.route::class) != true) {
+                            val from = TopLevelDestination.entries.indexOfFirst {
+                                currentDestination.belongsTo(it, useRail)
+                            }
+                            navigateTopLevel(navController, tabSwitch, from, settingsDestination)
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            if (settingsSelected) settingsDestination.selectedIcon else settingsDestination.icon,
+                            contentDescription = stringResource(settingsDestination.labelRes)
+                        )
+                    },
+                    label = { Text(stringResource(settingsDestination.labelRes)) },
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
             }
         }
         Box(

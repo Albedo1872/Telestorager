@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -27,7 +28,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.FolderOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -181,6 +181,27 @@ fun HomeScreen(
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
             LargeFlexibleTopAppBar(
+                navigationIcon = {
+                    state.activeChannel?.let { channel ->
+                        val driveCount by viewModel.driveCount.collectAsStateWithLifecycle()
+                        IconTooltip(label = stringResource(Res.string.home_open_drives)) {
+                            IconButton(
+                                onClick = onOpenChannels,
+                                modifier = Modifier.padding(start = 8.dp)
+                            ) {
+                                DriveAvatarSwitcher(
+                                    channel = channel,
+                                    canCycle = driveCount > 1,
+                                    onCycle = viewModel::cycleDrive,
+                                    size = AVATAR_SIZE,
+                                    contentDescription = stringResource(
+                                        Res.string.home_open_drives
+                                    )
+                                )
+                            }
+                        }
+                    }
+                },
                 title = { Text(stringResource(Res.string.app_name)) },
                 subtitle = {
                     AnimatedVisibility(
@@ -203,31 +224,15 @@ fun HomeScreen(
                     if (state.appLockEnabled) {
                         GlassToolbarItem {
                             IconTooltip(label = stringResource(Res.string.home_lock_app)) {
-                                IconButton(onClick = viewModel::lockNow) {
+                                IconButton(
+                                    onClick = viewModel::lockNow,
+                                    modifier = Modifier.padding(end = 8.dp)
+                                ) {
                                     Icon(
                                         Icons.Filled.Lock,
                                         contentDescription = stringResource(Res.string.home_lock_app)
                                     )
                                 }
-                            }
-                        }
-                    }
-                    state.activeChannel?.let { channel ->
-                        val driveCount by viewModel.driveCount.collectAsStateWithLifecycle()
-                        IconTooltip(label = stringResource(Res.string.home_open_drives)) {
-                            IconButton(
-                                onClick = onOpenChannels,
-                                modifier = Modifier.padding(end = 8.dp)
-                            ) {
-                                DriveAvatarSwitcher(
-                                    channel = channel,
-                                    canCycle = driveCount > 1,
-                                    onCycle = viewModel::cycleDrive,
-                                    size = AVATAR_SIZE,
-                                    contentDescription = stringResource(
-                                        Res.string.home_open_drives
-                                    )
-                                )
                             }
                         }
                     }
@@ -275,29 +280,40 @@ fun HomeScreen(
                         }
                     }
                 }
-                if (capabilities.supportsAutoBackup) {
-                    item(key = "backup") {
-                        Column(Modifier.animateItem()) {
-                            BackupCard(
-                                state = state,
-                                scanning = scanning,
-                                onChooseFolders = onOpenBackupSettings,
-                                onScanNow = viewModel::scanNow,
-                                onBackUpPending = viewModel::backUpPending,
-                                onPause = viewModel::pauseBackup,
-                                onResume = viewModel::resumeBackup,
-                                onCancel = { confirmCancelBackup = it },
-                                onOpenTransfers = onOpenTransfers,
-                                onRetryFailedTransfers = viewModel::retryFailedTransfers
-                            )
-                        }
-                    }
-                }
                 if (pendingSync.visible) {
                     item(key = "pending-sync") {
                         Column(Modifier.animateItem()) {
                             PendingSyncCard(pending = shownSync, onSyncNow = viewModel::syncNow)
                         }
+                    }
+                }
+                if (state.storage.any { it.totalBytes > 0 }) {
+                    item(key = "storage") {
+                        Column(Modifier.animateItem()) {
+                            SectionHeader(stringResource(Res.string.home_section_storage))
+                            Spacer(Modifier.height(8.dp))
+                            StorageCard(
+                                slices = state.storage,
+                                onOpenAllFiles = onOpenAllFiles,
+                                onOpenCategory = onOpenCategory,
+                                modifier = Modifier.focusable(
+                                    enabled = LocalPlatformCapabilities.current.usesRemoteControl
+                                )
+                            )
+                        }
+                    }
+                }
+                item(key = "collections") {
+                    Column(Modifier.animateItem()) {
+                        CollectionLinks(
+                            showArchived = state.showArchivedSection,
+                            showHidden = state.showHiddenSection,
+                            activeTransferCount = state.activeTransferCount,
+                            offlineBytes = state.offlineBytes,
+                            onOpenCollection = onOpenCollection,
+                            onOpenTransfers = onOpenTransfers,
+                            onOpenTrash = onOpenTrash
+                        )
                     }
                 }
                 if (state.favoriteFolders.isNotEmpty()) {
@@ -308,27 +324,45 @@ fun HomeScreen(
                                 actionLabel = stringResource(Res.string.home_see_all),
                                 onAction = { onOpenCollection(CollectionType.FAVORITES) }
                             )
-                            Spacer(Modifier.height(4.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                state.favoriteFolders.take(5).forEach { folder ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(MaterialTheme.shapes.medium)
-                                            .clickable(role = Role.Button) { onOpenFolder(folder.id) }
-                                            .padding(vertical = 8.dp, horizontal = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        FolderGlyph(icon = folder.icon)
-                                        Spacer(Modifier.width(12.dp))
-                                        Text(
-                                            folder.name,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+                            Spacer(Modifier.height(8.dp))
+                            val favState = rememberLazyListState()
+                            Column(Modifier.horizontalBleed(16.dp)) {
+                                LazyRow(
+                                    state = favState,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    modifier = Modifier.horizontalFadingEdges(favState, 24.dp)
+                                ) {
+                                    itemsIndexed(
+                                        state.favoriteFolders.take(10),
+                                        key = { _, it -> it.id }
+                                    ) { _, folder ->
+                                        Row(
+                                            modifier = Modifier
+                                                .clip(MaterialTheme.shapes.large)
+                                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                                .clickable(role = Role.Button) {
+                                                    onOpenFolder(folder.id)
+                                                }
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            FolderGlyph(icon = folder.icon)
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(
+                                                text = folder.name,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.widthIn(max = 156.dp)
+                                            )
+                                        }
                                     }
                                 }
+                                HorizontalScrollbar(
+                                    favState,
+                                    Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp)
+                                )
                             }
                         }
                     }
@@ -397,18 +431,20 @@ fun HomeScreen(
                         }
                     }
                 }
-                if (state.storage.any { it.totalBytes > 0 }) {
-                    item(key = "storage") {
+                if (capabilities.supportsAutoBackup) {
+                    item(key = "backup") {
                         Column(Modifier.animateItem()) {
-                            SectionHeader(stringResource(Res.string.home_section_storage))
-                            Spacer(Modifier.height(8.dp))
-                            StorageCard(
-                                slices = state.storage,
-                                onOpenAllFiles = onOpenAllFiles,
-                                onOpenCategory = onOpenCategory,
-                                modifier = Modifier.focusable(
-                                    enabled = LocalPlatformCapabilities.current.usesRemoteControl
-                                )
+                            BackupCard(
+                                state = state,
+                                scanning = scanning,
+                                onChooseFolders = onOpenBackupSettings,
+                                onScanNow = viewModel::scanNow,
+                                onBackUpPending = viewModel::backUpPending,
+                                onPause = viewModel::pauseBackup,
+                                onResume = viewModel::resumeBackup,
+                                onCancel = { confirmCancelBackup = it },
+                                onOpenTransfers = onOpenTransfers,
+                                onRetryFailedTransfers = viewModel::retryFailedTransfers
                             )
                         }
                     }
@@ -426,21 +462,14 @@ fun HomeScreen(
                         }
                     }
                 }
-                item(key = "collections") {
-                    Column(Modifier.animateItem()) {
-                        CollectionLinks(
-                            showArchived = state.showArchivedSection,
-                            showHidden = state.showHiddenSection,
-                            activeTransferCount = state.activeTransferCount,
-                            offlineBytes = state.offlineBytes,
-                            onOpenCollection = onOpenCollection,
-                            onOpenTransfers = onOpenTransfers,
-                            onOpenTrash = onOpenTrash
-                        )
-                    }
-                }
             }
-            VerticalScrollbar(homeListState, PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding()))
+            VerticalScrollbar(
+                homeListState,
+                PaddingValues(
+                    top = padding.calculateTopPadding(),
+                    bottom = padding.calculateBottomPadding()
+                )
+            )
         }
     }
 }
