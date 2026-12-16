@@ -86,7 +86,7 @@ class StreamingService : Service() {
     }
 
     companion object {
-        private const val ACTION_STOP = "com.drdisagree.teledrive.STOP_STREAMING"
+        private const val ACTION_STOP = "com.albedo.telestorager.STOP_STREAMING"
         private const val EXTRA_NAME = "name"
         private const val REQUEST_STOP = 1
         private const val CHECK_INTERVAL_MS = 30_000L

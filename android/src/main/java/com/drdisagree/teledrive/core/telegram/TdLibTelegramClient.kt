@@ -1441,7 +1441,7 @@ class TdLibTelegramClient(
         private const val PHOTO_UPDATE_WAIT_MS = 15_000L
         private const val PHOTO_UPDATE_POLL_MS = 500L
         private const val MAX_LABEL_LENGTH = 48
-        private const val STORAGE_CHAT_TITLE = "TeleDrive"
+        private const val STORAGE_CHAT_TITLE = "Telestorager"
         private const val CLOSE_WAIT_LIMIT_MS = 5_000L
         private const val PREVIEW_PRIORITY = 1
         const val STORAGE_CHAT_MARKER = "#teledrive-storage"

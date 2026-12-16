@@ -26,8 +26,8 @@ class GoneDriveRemovalTest {
 
     @Test
     fun `removing a drive whose channel was deleted in Telegram still removes it`() = runBlocking {
-        channels.upsert(StorageChannelEntity(chatId = 1, title = "TeleDrive", addedAt = 1, lastOpenedAt = 1))
-        channels.upsert(StorageChannelEntity(chatId = 2, title = "TeleDrive Teste", addedAt = 1, lastOpenedAt = 0))
+        channels.upsert(StorageChannelEntity(chatId = 1, title = "Telestorager", addedAt = 1, lastOpenedAt = 1))
+        channels.upsert(StorageChannelEntity(chatId = 2, title = "Telestorager Teste", addedAt = 1, lastOpenedAt = 0))
 
         val result = repository().deleteRemotely(2)
 
@@ -38,8 +38,8 @@ class GoneDriveRemovalTest {
     @Test
     fun `a drive that still exists keeps its entry when deleting fails`() = runBlocking {
         exists = true
-        channels.upsert(StorageChannelEntity(chatId = 1, title = "TeleDrive", addedAt = 1, lastOpenedAt = 1))
-        channels.upsert(StorageChannelEntity(chatId = 2, title = "TeleDrive Teste", addedAt = 1, lastOpenedAt = 0))
+        channels.upsert(StorageChannelEntity(chatId = 1, title = "Telestorager", addedAt = 1, lastOpenedAt = 1))
+        channels.upsert(StorageChannelEntity(chatId = 2, title = "Telestorager Teste", addedAt = 1, lastOpenedAt = 0))
 
         val result = repository().deleteRemotely(2)
 

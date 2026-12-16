@@ -36,7 +36,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TeleDrive"
+rootProject.name = "Telestorager"
 include(":android")
 include(":shared")
 include(":desktop")

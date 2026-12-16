@@ -146,7 +146,7 @@ class AppNotifications(
     }
 
     companion object {
-        const val ACTION_OPEN_DESTINATION = "com.drdisagree.teledrive.OPEN"
+        const val ACTION_OPEN_DESTINATION = "com.albedo.telestorager.OPEN"
         const val EXTRA_DESTINATION = "destination"
         const val EXTRA_VERSION = "version"
         const val DESTINATION_TRANSFERS = NotificationDestinations.TRANSFERS

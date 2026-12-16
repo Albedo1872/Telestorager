@@ -271,7 +271,7 @@ val debVersion = libs.versions.appVersion.get()
 // Override per build with -PdebMaintainer=email@example.com. jpackage renders it
 // as "<vendor> <value>", so pass a bare email here.
 val debMaintainerValue = providers.gradleProperty("debMaintainer")
-    .orElse("mhofficial2020@gmail.com")
+    .orElse("namazinkkcorp@gmail.com")
 
 val ciBuild = providers.gradleProperty("ciBuild").isPresent
 
@@ -283,7 +283,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg)
             appResourcesRootDir.set(layout.buildDirectory.dir("appResources"))
-            packageName = if (ciBuild) "TeleDrive CI" else "TeleDrive"
+            packageName = "Telestorager"
             packageVersion = libs.versions.appVersion.get()
                 .split(".")
                 .let { parts -> (parts + List(3) { "0" }).take(3) }
@@ -298,26 +298,26 @@ compose.desktop {
                 "jdk.httpserver",
                 "jdk.unsupported"
             )
-            vendor = "DrDisagree"
+            vendor = "Albedo1872"
             licenseFile.set(rootProject.file("LICENSE"))
 
             windows {
                 iconFile.set(project.file("icons/TeleDrive.ico"))
                 perUserInstall = true
-                menuGroup = "TeleDrive"
+                menuGroup = "Telestorager"
                 shortcut = true
                 dirChooser = true
                 upgradeUuid = if (ciBuild) {
-                    "a24fac52-b5a7-4568-ab3e-4fb00b68c1e3"
+                    "c8f4a912-3d7e-4b61-9a28-7e51d204b8f1"
                 } else {
-                    "b7e35f74-33a4-43d9-98b1-84babb95f8a7"
+                    "5e91b340-8c2f-4e1a-b763-91a84c20f5d4"
                 }
             }
 
             linux {
                 iconFile.set(project.file("icons/TeleDrive.png"))
                 shortcut = true
-                packageName = "teledrive"
+                packageName = "telestorager"
                 appCategory = "Network"
                 menuGroup = "Network"
                 debMaintainer = debMaintainerValue.get()
@@ -325,7 +325,7 @@ compose.desktop {
 
             macOS {
                 iconFile.set(project.file("icons/TeleDrive.icns"))
-                bundleID = "com.drdisagree.teledrive"
+                bundleID = "com.albedo.telestorager"
             }
         }
     }
@@ -371,7 +371,7 @@ val packageDebUser = tasks.register("packageDebUser") {
                 "--app-image", appImage.get().asFile.absolutePath,
                 "--name", "TeleDrive",
                 "--app-version", debVersion,
-                "--vendor", "DrDisagree",
+                "--vendor", "Albedo1872",
                 "--linux-package-name", "teledrive",
                 "--linux-package-deps", DEB_DEPENDS,
                 "--linux-shortcut",
@@ -434,7 +434,7 @@ val packageRpmUser = tasks.register("packageRpmUser") {
                 "--app-image", appImage.get().asFile.absolutePath,
                 "--name", "TeleDrive",
                 "--app-version", debVersion,
-                "--vendor", "DrDisagree",
+                "--vendor", "Albedo1872",
                 "--linux-package-name", "teledrive",
                 "--linux-package-deps", RPM_DEPENDS,
                 "--linux-rpm-license-type", "Apache-2.0",
