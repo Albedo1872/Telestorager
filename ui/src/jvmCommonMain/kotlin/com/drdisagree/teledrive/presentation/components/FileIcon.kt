@@ -1,34 +1,34 @@
 package com.drdisagree.teledrive.presentation.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Article
-import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Android
-import androidx.compose.material.icons.outlined.Apps
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.AudioFile
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.PictureAsPdf
-import androidx.compose.material.icons.outlined.Slideshow
-import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material.icons.outlined.VideoFile
+import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.AudioFile
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Slideshow
+import androidx.compose.material.icons.filled.TableChart
+import androidx.compose.material.icons.filled.VideoFile
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.drdisagree.teledrive.core.files.MimeTypes
 import com.drdisagree.teledrive.domain.model.FileCategory
 import com.drdisagree.teledrive.presentation.preview.document.DocumentFormat
 
 fun iconFor(category: FileCategory): ImageVector = when (category) {
-    FileCategory.IMAGE -> Icons.Outlined.Image
-    FileCategory.VIDEO -> Icons.Outlined.VideoFile
-    FileCategory.AUDIO -> Icons.Outlined.AudioFile
-    FileCategory.DOCUMENT -> Icons.Outlined.Description
-    FileCategory.BOOK -> Icons.AutoMirrored.Outlined.MenuBook
-    FileCategory.ARCHIVE -> Icons.Outlined.Archive
-    FileCategory.APP -> Icons.Outlined.Apps
-    FileCategory.OTHER -> Icons.AutoMirrored.Outlined.InsertDriveFile
+    FileCategory.IMAGE -> Icons.Filled.Image
+    FileCategory.VIDEO -> Icons.Filled.VideoFile
+    FileCategory.AUDIO -> Icons.Filled.AudioFile
+    FileCategory.DOCUMENT -> Icons.Filled.Description
+    FileCategory.BOOK -> Icons.AutoMirrored.Filled.MenuBook
+    FileCategory.ARCHIVE -> Icons.Filled.Archive
+    FileCategory.APP -> Icons.Filled.Apps
+    FileCategory.OTHER -> Icons.AutoMirrored.Filled.InsertDriveFile
 }
 
 fun iconFor(
@@ -38,19 +38,19 @@ fun iconFor(
 ): ImageVector {
     val extension = fileName.substringAfterLast('.', "").lowercase()
     return when {
-        MimeTypes.isPdf(mimeType) || extension == "pdf" -> Icons.Outlined.PictureAsPdf
+        MimeTypes.isPdf(mimeType) || extension == "pdf" -> Icons.Filled.PictureAsPdf
         MimeTypes.isApk(mimeType, fileName) || extension in androidPackageExtensions ->
-            Icons.Outlined.Android
+            Icons.Filled.Android
         else -> when (DocumentFormat.of(fileName)) {
             DocumentFormat.XLSX, DocumentFormat.ODS, DocumentFormat.CSV, DocumentFormat.TSV ->
-                Icons.Outlined.TableChart
-            DocumentFormat.PPTX, DocumentFormat.ODP -> Icons.Outlined.Slideshow
-            DocumentFormat.EPUB -> Icons.AutoMirrored.Outlined.MenuBook
-            DocumentFormat.DOCX, DocumentFormat.ODT, DocumentFormat.RTF -> Icons.Outlined.Description
+                Icons.Filled.TableChart
+            DocumentFormat.PPTX, DocumentFormat.ODP -> Icons.Filled.Slideshow
+            DocumentFormat.EPUB -> Icons.AutoMirrored.Filled.MenuBook
+            DocumentFormat.DOCX, DocumentFormat.ODT, DocumentFormat.RTF -> Icons.Filled.Description
             null -> when {
-                extension in codeExtensions -> Icons.Outlined.Code
+                extension in codeExtensions -> Icons.Filled.Code
                 MimeTypes.isText(mimeType) || MimeTypes.isTextName(fileName) ->
-                    Icons.AutoMirrored.Outlined.Article
+                    Icons.AutoMirrored.Filled.Article
                 else -> iconFor(category)
             }
         }

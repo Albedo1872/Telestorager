@@ -6,6 +6,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.drdisagree.teledrive.presentation.theme.harmonizedWithPrimary
 
 @Composable
 fun FolderGlyph(icon: String?, modifier: Modifier = Modifier) {
@@ -13,7 +14,7 @@ fun FolderGlyph(icon: String?, modifier: Modifier = Modifier) {
     Icon(
         imageVector = style?.icon ?: Icons.Filled.Folder,
         contentDescription = null,
-        tint = style?.color ?: MaterialTheme.colorScheme.primary,
+        tint = style?.color?.harmonizedWithPrimary() ?: MaterialTheme.colorScheme.primary,
         modifier = modifier
     )
 }

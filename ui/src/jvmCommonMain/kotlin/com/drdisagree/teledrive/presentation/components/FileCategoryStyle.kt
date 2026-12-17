@@ -1,5 +1,6 @@
 package com.drdisagree.teledrive.presentation.components
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.stringResource
@@ -41,3 +42,18 @@ fun FileCategory.chartColor(): Color = when (this) {
     FileCategory.APP -> ChartPalette.Green
     FileCategory.OTHER -> ChartPalette.Slate
 }.harmonizedWithPrimary()
+
+@Composable
+fun FileCategory.monetColors(): Pair<Color, Color> {
+    val scheme = MaterialTheme.colorScheme
+    return when (this) {
+        FileCategory.IMAGE -> scheme.primaryContainer to scheme.onPrimaryContainer
+        FileCategory.VIDEO -> scheme.tertiaryContainer to scheme.onTertiaryContainer
+        FileCategory.AUDIO -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        FileCategory.DOCUMENT -> scheme.primaryContainer to scheme.onPrimaryContainer
+        FileCategory.BOOK -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        FileCategory.ARCHIVE -> scheme.tertiaryContainer to scheme.onTertiaryContainer
+        FileCategory.APP -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        FileCategory.OTHER -> scheme.surfaceContainerHighest to scheme.onSurfaceVariant
+    }
+}

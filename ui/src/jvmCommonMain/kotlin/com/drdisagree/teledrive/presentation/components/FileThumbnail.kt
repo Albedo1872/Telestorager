@@ -40,6 +40,7 @@ fun FileThumbnail(
     // Text can carry one too: a note holding a link previews as that link.
     val supportsThumbnail = ThumbnailSupport.supports(file.name, file.mimeType)
     var failed by remember(file.id) { mutableStateOf(false) }
+    val hasPreview = supportsThumbnail && (file.hasLocalCopy || file.hasRemoteCopy) && !failed
 
     BoxWithConstraints(
         modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -47,9 +48,10 @@ fun FileThumbnail(
     ) {
         val shortestSide = minOf(maxWidth, maxHeight)
         val badgeSize = (shortestSide * BADGE_RATIO).coerceIn(18.dp, 44.dp)
+        val iconSize = (shortestSide * ICON_RATIO).coerceIn(20.dp, 36.dp)
         val showDuration = shortestSide >= DURATION_MIN_SIDE
 
-        if (supportsThumbnail && (file.hasLocalCopy || file.hasRemoteCopy) && !failed) {
+        if (hasPreview) {
             AsyncImage(
                 model = ThumbnailModel(file.id),
                 contentDescription = contentDescription,
@@ -58,35 +60,37 @@ fun FileThumbnail(
                 onError = { failed = true }
             )
         } else {
-            val tint = file.category.chartColor()
+            val (containerColor, iconColor) = file.category.monetColors()
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(tint.copy(alpha = ICON_CHIP_ALPHA)),
+                    .background(containerColor),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = iconFor(file.name, file.mimeType, file.category),
                     contentDescription = contentDescription,
-                    modifier = Modifier.size(28.dp),
-                    tint = tint
+                    modifier = Modifier.size(iconSize),
+                    tint = iconColor
                 )
             }
         }
 
         if (file.category == FileCategory.VIDEO) {
-            Box(
-                modifier = Modifier
-                    .size(badgeSize)
-                    .background(color = SCRIM, shape = CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(badgeSize * 0.66f),
-                    tint = Color.White
-                )
+            if (hasPreview) {
+                Box(
+                    modifier = Modifier
+                        .size(badgeSize)
+                        .background(color = SCRIM, shape = CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(badgeSize * 0.66f),
+                        tint = Color.White
+                    )
+                }
             }
             file.durationMs?.takeIf { it > 0 && showDuration }?.let { duration ->
                 Text(
@@ -106,5 +110,6 @@ fun FileThumbnail(
 
 private val SCRIM = Color.Black.copy(alpha = 0.45f)
 private const val BADGE_RATIO = 0.34f
+private const val ICON_RATIO = 0.44f
 internal const val ICON_CHIP_ALPHA = 0.16f
 private val DURATION_MIN_SIDE = 72.dp
